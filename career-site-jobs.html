@@ -58,6 +58,10 @@
   -H "Content-Type: application/json" \
   -d '{"titleKeywords":["product manager"],"remoteOnly":true,"postedWithinDays":3}'</code></pre>
 
+<h2>Daily feed of new jobs only</h2>
+<p>Turn on <code>onlyNewJobs</code> and schedule a daily run. The Actor remembers what it already delivered (for 120 days) and saves only new jobs, so each job reaches your sheet, CRM or Slack exactly once, and you pay only for new ones.</p>
+<pre><code>{ "titleKeywords": ["account executive"], "countries": ["GB"], "onlyNewJobs": true }</code></pre>
+
 <h2>Use cases</h2>
 <div class="cards">
 <div class="card"><h3>Sales prospecting</h3><p>Hiring is a buying signal. Find companies opening roles for the teams you sell to.</p></div>
