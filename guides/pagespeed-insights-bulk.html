@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PageSpeed Insights API: check Core Web Vitals for many URLs | Datafjord</title>
+<meta name="description" content="Run Google&#x27;s PageSpeed Insights for a list of URLs with the official API, read real-user Core Web Vitals (LCP, INP, CLS) and Lighthouse scores, and avoid the common mistakes. Tested Python code.">
+<link rel="stylesheet" href="../style.css">
+<link rel="canonical" href="https://codeplaysitself.github.io/datafjord/guides/pagespeed-insights-bulk.html">
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="../">data<span>fjord</span></a><nav><a href="../career-site-jobs.html">Career Site Jobs</a><a href="../remote-jobs.html">Remote Jobs</a><a href="./">Guides</a></nav></div></header>
+<main class="wrap">
+<section class="hero"><h1>PageSpeed Insights API: check Core Web Vitals for many URLs</h1><p class="lead">Run Google&#x27;s PageSpeed Insights for a list of URLs with the official API, read real-user Core Web Vitals (LCP, INP, CLS) and Lighthouse scores, and avoid the common mistakes. Tested Python code.</p></section>
+<h2>The endpoint</h2>
+<p>PageSpeed Insights runs Lighthouse on Google's servers and adds real-user data from the Chrome UX Report:</p>
+<pre><code>GET https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=URL&amp;strategy=mobile&amp;category=performance&amp;category=seo&amp;key=API_KEY</code></pre>
+<p>Use your own API key (Google Cloud → enable "PageSpeed Insights API" → Credentials → API key, restricted to that
+API). Without a key you share a small anonymous quota that is often exhausted.</p>
+
+<h2>Python example</h2>
+<pre><code>import requests
+
+API_KEY = &quot;YOUR_GOOGLE_API_KEY&quot;  # free key from Google Cloud, PageSpeed Insights API enabled
+urls = [&quot;https://example.com/&quot;, &quot;https://example.com/about&quot;]
+
+for url in urls:
+    r = requests.get(&quot;https://www.googleapis.com/pagespeedonline/v5/runPagespeed&quot;,
+                     params=[(&quot;url&quot;, url), (&quot;strategy&quot;, &quot;mobile&quot;), (&quot;category&quot;, &quot;performance&quot;),
+                             (&quot;category&quot;, &quot;seo&quot;), (&quot;key&quot;, API_KEY)], timeout=120)
+    data = r.json()
+    cats = data[&quot;lighthouseResult&quot;][&quot;categories&quot;]
+    field = data.get(&quot;loadingExperience&quot;, {}).get(&quot;metrics&quot;, {})
+    lcp = field.get(&quot;LARGEST_CONTENTFUL_PAINT_MS&quot;, {}).get(&quot;percentile&quot;)
+    print(url, &quot;performance&quot;, round(cats[&quot;performance&quot;][&quot;score&quot;] * 100), &quot;seo&quot;, round(cats[&quot;seo&quot;][&quot;score&quot;] * 100),
+          &quot;field LCP ms&quot;, lcp)</code></pre>
+<p>Output for https://www.wikipedia.org/ on 14 December 2026:</p>
+<pre><code>https://www.wikipedia.org/ performance 100 seo 92 field LCP ms 1256</code></pre>
+
+<h2>Lab data vs field data</h2>
+<ul>
+<li><strong>Lab data</strong> (<code>lighthouseResult.audits</code>) is one simulated page load from this run. Good for debugging, noisy between runs.</li>
+<li><strong>Field data</strong> (<code>loadingExperience.metrics</code>) is the 75th percentile of real Chrome users over 28 days. This is what the Core Web Vitals assessment uses.</li>
+<li>Passing thresholds at the 75th percentile: <strong>LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1</strong>.</li>
+<li>CLS in field data is reported ×100 (<code>CUMULATIVE_LAYOUT_SHIFT_SCORE</code> of 5 means 0.05).</li>
+<li>When a URL has too little traffic, <code>loadingExperience</code> silently falls back to the whole site and sets
+<code>origin_fallback: true</code>. Treat that as site-level data, not page data.</li>
+</ul>
+
+<h2>Practical tips</h2>
+<ul>
+<li>Each call takes 10–30 seconds. Run a few in parallel, not hundreds.</li>
+<li>Retry on HTTP 429 and 500; a 500 can also mean the page itself failed to load.</li>
+<li>Audit mobile first. It is what Google uses for ranking.</li>
+</ul>
+
+<h2>Want it without code?</h2>
+<p><a href="https://apify.com/datafjord/pagespeed-bulk-audit">PageSpeed Insights Bulk Audit</a> takes a URL list,
+a sitemap or just a domain, runs every page with a built-in key, marks Core Web Vitals passed/failed (page or
+site level, clearly labelled), lists the top fixes and writes a client-ready HTML report.</p>
+</main>
+<footer><div class="wrap">Datafjord · <a href="../">Home</a> · <a href="./">All guides</a> · Updated 15 December 2026</div></footer>
+</body>
+</html>
