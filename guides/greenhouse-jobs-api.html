@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Greenhouse Job Board API: get every open job as JSON | Datafjord</title>
+<meta name="description" content="How to pull all open jobs from any company on Greenhouse with the free public Job Board API: endpoint, fields, descriptions and pitfalls, with tested Python code.">
+<link rel="stylesheet" href="../style.css">
+<link rel="canonical" href="https://codeplaysitself.github.io/datafjord/guides/greenhouse-jobs-api.html">
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="../">data<span>fjord</span></a><nav><a href="../career-site-jobs.html">Career Site Jobs</a><a href="../remote-jobs.html">Remote Jobs</a><a href="./">Guides</a></nav></div></header>
+<main class="wrap">
+<section class="hero"><h1>Greenhouse Job Board API: get every open job as JSON</h1><p class="lead">How to pull all open jobs from any company on Greenhouse with the free public Job Board API: endpoint, fields, descriptions and pitfalls, with tested Python code.</p></section>
+<h2>The endpoint</h2>
+<p>Companies that use Greenhouse publish their jobs through a public, unauthenticated API. You only need the
+company's <strong>board token</strong>, the part after <code>boards.greenhouse.io/</code> or
+<code>job-boards.greenhouse.io/</code> in their careers link.</p>
+<pre><code>GET https://boards-api.greenhouse.io/v1/boards/{board_token}/jobs?content=true</code></pre>
+<p>Without <code>content=true</code> you get a light list (title, location, URL, dates). With it, each job also
+includes the full description, departments and offices.</p>
+
+<h2>Python example</h2>
+<pre><code>import requests
+
+board = &quot;airbnb&quot;  # the part after boards.greenhouse.io/
+url = f&quot;https://boards-api.greenhouse.io/v1/boards/{board}/jobs&quot;
+jobs = requests.get(url, params={&quot;content&quot;: &quot;true&quot;}, timeout=30).json()[&quot;jobs&quot;]
+
+print(len(jobs), &quot;open jobs&quot;)
+for job in jobs[:5]:
+    print(job[&quot;title&quot;], &quot;|&quot;, job[&quot;location&quot;][&quot;name&quot;], &quot;|&quot;, job[&quot;first_published&quot;], &quot;|&quot;, job[&quot;absolute_url&quot;])</code></pre>
+<p>Output on 14 December 2026:</p>
+<pre><code>179 open jobs
+Account Executive | London, United Kingdom | 2026-12-14T10:20:24-05:00 | https://careers.airbnb.com/positions/8485054?gh_jid=8485054
+Account Executive | Paris, France | 2026-12-14T11:05:38-05:00 | https://careers.airbnb.com/positions/8485188?gh_jid=8485188</code></pre>
+
+<h2>Useful fields</h2>
+<table>
+<tr><th>Field</th><th>Meaning</th></tr>
+<tr><td><code>id</code></td><td>Job ID. A single job: <code>/v1/boards/{token}/jobs/{id}</code> (404 once it closes).</td></tr>
+<tr><td><code>title</code>, <code>company_name</code></td><td>Job title and employer name.</td></tr>
+<tr><td><code>location.name</code></td><td>Free-text location, e.g. "Remote - US" or "London, United Kingdom".</td></tr>
+<tr><td><code>offices</code>, <code>departments</code></td><td>Lists (only with <code>content=true</code>).</td></tr>
+<tr><td><code>first_published</code>, <code>updated_at</code></td><td>When the job went live and last changed.</td></tr>
+<tr><td><code>absolute_url</code></td><td>Public job page, often on the company's own domain.</td></tr>
+<tr><td><code>content</code></td><td>Description as <strong>HTML-escaped</strong> HTML.</td></tr>
+<tr><td><code>metadata</code></td><td>Custom fields some companies add, such as workplace type.</td></tr>
+</table>
+
+<h2>Pitfalls</h2>
+<ul>
+<li><strong>Escaped HTML.</strong> <code>content</code> contains <code>&amp;lt;p&amp;gt;</code>; run <code>html.unescape()</code> before parsing it.</li>
+<li><strong>No country field.</strong> Location is free text, so "Austin, TX" and "Remote - Germany" need your own parsing to become country codes.</li>
+<li><strong>Finding the token.</strong> Some careers pages embed Greenhouse via <code>boards.greenhouse.io/embed/job_board?for=TOKEN</code>; the token is the <code>for</code> value. The token is not always the company name.</li>
+<li><strong>Be polite.</strong> The API is free and public; cache results and avoid hammering it.</li>
+</ul>
+<h2>Doing this for many companies?</h2>
+<p>Each ATS has its own URL pattern, field names, location format and quirks. The
+<a href="https://apify.com/datafjord/career-site-jobs-scraper">Career Site Jobs Scraper</a> wraps Greenhouse, Lever,
+Ashby, Workable, SmartRecruiters, Teamtailor, Personio and Recruitee in one schema, finds the board from a plain
+website (<code>stripe.com</code>), adds ISO country codes and salary ranges, and can search all 8,000+ companies in its
+daily index at once. It can also run daily and return only jobs it has not delivered before.</p>
+</main>
+<footer><div class="wrap">Datafjord · <a href="../">Home</a> · <a href="./">All guides</a> · Updated 15 December 2026</div></footer>
+</body>
+</html>
