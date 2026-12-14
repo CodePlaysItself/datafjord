@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Remote Jobs Scraper: 60,000+ remote jobs from company career sites | Datafjord</title>
+<meta name="description" content="Search 60,000+ remote jobs posted directly by employers on their own career sites (Greenhouse, Lever, Ashby, Workable and more). Filter by title, country, team and date. Salary and apply links. Export to JSON, CSV or Excel.">
+<link rel="stylesheet" href="style.css">
+<link rel="canonical" href="https://codeplaysitself.github.io/datafjord/remote-jobs.html">
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="./">data<span>fjord</span></a>
+<nav><a href="career-site-jobs.html">Career Site Jobs</a><a href="remote-jobs.html">Remote Jobs</a><a href="https://apify.com/datafjord">Apify profile</a></nav></div></header>
+<main class="wrap">
+<section class="hero">
+<h1>Remote Jobs Scraper</h1>
+<p class="lead">60,000+ remote jobs posted directly by employers on their own career sites. About 10,000 new remote jobs every week, checked live so you never get closed ones.</p>
+<a class="btn" href="https://apify.com/datafjord/remote-jobs-scraper">Run it on Apify</a>
+</section>
+
+<h2>Why career sites instead of remote job boards?</h2>
+<p>Remote job boards repost a small slice of the market, often late, mixed with recruiter and agency posts. Career sites are the source: every remote role a company opens, as soon as it opens, with the employer's own apply link.</p>
+
+<h2>Where the jobs come from</h2>
+<p>A daily index of 8,000+ company job boards on Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee and Personio. Most remote roles are at US, Canadian and European tech and SaaS companies.</p>
+
+<h2>Example inputs</h2>
+<pre><code>{ "titleKeywords": ["product designer"], "postedWithinDays": 7 }</code></pre>
+<pre><code>{ "titleKeywords": ["data engineer", "analytics engineer"], "countries": ["DE", "NL", "GB"] }</code></pre>
+<p>Daily feed of new remote customer-success jobs in the US, for a newsletter or job board (schedule it once a day):</p>
+<pre><code>{ "departments": ["customer success"], "countries": ["US"], "postedWithinDays": 1 }</code></pre>
+
+<h2>Fields</h2>
+<p>Company, title, department, team, location text (such as "Remote - US"), ISO country code, workplace type, employment type, salary range when published, posting date, job URL, apply URL, and the full description as text and HTML.</p>
+
+<h2>Pricing</h2>
+<p>USD 3 per 1,000 jobs saved on Apify. Filters run before saving, so you only pay for the jobs you keep. Each run saves at most 1,000 jobs unless you raise the limit.</p>
+</main>
+<footer><div class="wrap">Datafjord · <a href="./">Home</a> · <a href="https://apify.com/datafjord/remote-jobs-scraper">Remote Jobs Scraper on Apify</a></div></footer>
+</body>
+</html>
