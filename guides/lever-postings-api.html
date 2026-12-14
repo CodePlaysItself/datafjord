@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lever Postings API: every open job from a Lever careers page | Datafjord</title>
+<meta name="description" content="Use Lever&#x27;s public Postings API to export all open jobs from any company on jobs.lever.co, including the EU host, salary ranges and workplace type. Tested Python example.">
+<link rel="stylesheet" href="../style.css">
+<link rel="canonical" href="https://codeplaysitself.github.io/datafjord/guides/lever-postings-api.html">
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="../">data<span>fjord</span></a><nav><a href="../career-site-jobs.html">Career Site Jobs</a><a href="../remote-jobs.html">Remote Jobs</a><a href="./">Guides</a></nav></div></header>
+<main class="wrap">
+<section class="hero"><h1>Lever Postings API: every open job from a Lever careers page</h1><p class="lead">Use Lever&#x27;s public Postings API to export all open jobs from any company on jobs.lever.co, including the EU host, salary ranges and workplace type. Tested Python example.</p></section>
+<h2>The endpoint</h2>
+<p>Every company with a <code>jobs.lever.co/COMPANY</code> page exposes the same jobs through Lever's public Postings API:</p>
+<pre><code>GET https://api.lever.co/v0/postings/{company}?mode=json</code></pre>
+<p>Companies hosted in Lever's EU region use <code>https://api.eu.lever.co/v0/postings/{company}</code> instead. If the
+first host returns an empty list or 404, try the other. A single posting is
+<code>/v0/postings/{company}/{posting_id}</code>.</p>
+
+<h2>Python example</h2>
+<pre><code>import requests
+
+company = &quot;palantir&quot;  # the part after jobs.lever.co/
+url = f&quot;https://api.lever.co/v0/postings/{company}&quot;
+jobs = requests.get(url, params={&quot;mode&quot;: &quot;json&quot;}, timeout=30).json()
+# EU-hosted companies use https://api.eu.lever.co/v0/postings/{company}
+
+print(len(jobs), &quot;open jobs&quot;)
+for job in jobs[:5]:
+    cat = job[&quot;categories&quot;]
+    print(job[&quot;text&quot;], &quot;|&quot;, cat.get(&quot;location&quot;), &quot;|&quot;, cat.get(&quot;team&quot;), &quot;|&quot;, job.get(&quot;workplaceType&quot;), &quot;|&quot;, job[&quot;hostedUrl&quot;])</code></pre>
+<p>Output on 14 December 2026:</p>
+<pre><code>309 open jobs
+Administrative Business Partner | Singapore, Singapore | Administrative | hybrid | https://jobs.lever.co/palantir/6ed76ce8-4156-4b60-b120-403538bd66cd
+Backend Software Engineer - Application Development | London, United Kingdom | Dev | hybrid | https://jobs.lever.co/palantir/10dfc8bc-99ad-4ca2-ab76-853cb90a92c2</code></pre>
+
+<h2>Useful fields</h2>
+<table>
+<tr><th>Field</th><th>Meaning</th></tr>
+<tr><td><code>id</code>, <code>text</code></td><td>Posting ID and job title.</td></tr>
+<tr><td><code>categories</code></td><td><code>location</code>, <code>allLocations</code>, <code>team</code>, <code>department</code>, <code>commitment</code> (e.g. Full-time).</td></tr>
+<tr><td><code>workplaceType</code></td><td><code>onsite</code>, <code>hybrid</code> or <code>remote</code>.</td></tr>
+<tr><td><code>country</code></td><td>ISO country code, when the company sets it.</td></tr>
+<tr><td><code>salaryRange</code></td><td><code>min</code>, <code>max</code>, <code>currency</code>, <code>interval</code>, when published.</td></tr>
+<tr><td><code>createdAt</code></td><td>Milliseconds since epoch.</td></tr>
+<tr><td><code>description</code>, <code>lists</code>, <code>additional</code></td><td>The ad in parts: intro, bullet sections, closing text.</td></tr>
+<tr><td><code>hostedUrl</code>, <code>applyUrl</code></td><td>Job page and application form.</td></tr>
+</table>
+
+<h2>Pitfalls</h2>
+<ul>
+<li><strong>Two regions.</strong> Forgetting <code>api.eu.lever.co</code> makes EU companies look like they have no jobs.</li>
+<li><strong>Description in pieces.</strong> Join <code>description</code> + each list's <code>text</code> and <code>content</code> + <code>additional</code> to get the full ad.</li>
+<li><strong>Company name.</strong> The API does not return a display name; the slug is all you get.</li>
+</ul>
+<h2>Doing this for many companies?</h2>
+<p>Each ATS has its own URL pattern, field names, location format and quirks. The
+<a href="https://apify.com/datafjord/career-site-jobs-scraper">Career Site Jobs Scraper</a> wraps Greenhouse, Lever,
+Ashby, Workable, SmartRecruiters, Teamtailor, Personio and Recruitee in one schema, finds the board from a plain
+website (<code>stripe.com</code>), adds ISO country codes and salary ranges, and can search all 8,000+ companies in its
+daily index at once. It can also run daily and return only jobs it has not delivered before.</p>
+</main>
+<footer><div class="wrap">Datafjord · <a href="../">Home</a> · <a href="./">All guides</a> · Updated 15 December 2026</div></footer>
+</body>
+</html>
