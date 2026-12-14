@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Career Site Jobs Scraper: Greenhouse, Lever, Ashby jobs API | Datafjord</title>
+<meta name="description" content="Get open jobs from company career sites as clean JSON or CSV. Search 8,000+ companies on Greenhouse, Lever, Ashby, Workable, Teamtailor, Personio, Recruitee and SmartRecruiters, or list your own. Salary, country, remote.">
+<link rel="stylesheet" href="style.css">
+<link rel="canonical" href="https://codeplaysitself.github.io/datafjord/career-site-jobs.html">
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="./">data<span>fjord</span></a>
+<nav><a href="career-site-jobs.html">Career Site Jobs</a><a href="https://apify.com/datafjord">Apify profile</a></nav></div></header>
+<main class="wrap">
+<section class="hero">
+<h1>Career Site Jobs Scraper</h1>
+<p class="lead">Open jobs straight from company career sites, in one clean format. Search all 8,000+ companies in a daily index, or give it your own list of companies.</p>
+<a class="btn" href="https://apify.com/datafjord/career-site-jobs-scraper">Run it on Apify</a>
+<a class="btn ghost" href="#api">Use the API</a>
+</section>
+
+<h2>Two ways to use it</h2>
+<div class="cards">
+<div class="card"><h3>Search all companies</h3><p>Leave the company list empty and filter by job title, country, location, remote and posting date. Every match is re-checked live on the company's board, so closed jobs are left out.</p></div>
+<div class="card"><h3>Your own company list</h3><p>Paste websites (<code>stripe.com</code>), careers pages or board links. The tool finds each company's job board and returns every open position.</p></div>
+</div>
+
+<h2>Supported platforms</h2>
+<table>
+<tr><th>Platform</th><th>Typical board URL</th><th>Common in</th></tr>
+<tr><td>Greenhouse</td><td><code>boards.greenhouse.io/airbnb</code></td><td>US tech</td></tr>
+<tr><td>Lever</td><td><code>jobs.lever.co/palantir</code></td><td>US and EU tech</td></tr>
+<tr><td>Ashby</td><td><code>jobs.ashbyhq.com/openai</code></td><td>Startups and scale-ups</td></tr>
+<tr><td>Workable</td><td><code>apply.workable.com/huggingface</code></td><td>SMBs worldwide</td></tr>
+<tr><td>SmartRecruiters</td><td><code>careers.smartrecruiters.com/BoschGroup</code></td><td>Large enterprises</td></tr>
+<tr><td>Teamtailor</td><td><code>company.teamtailor.com</code> or a custom domain</td><td>Nordics</td></tr>
+<tr><td>Personio</td><td><code>company.jobs.personio.de</code></td><td>Germany, Austria, Switzerland</td></tr>
+<tr><td>Recruitee</td><td><code>company.recruitee.com</code></td><td>Benelux</td></tr>
+</table>
+
+<h2>What you get for each job</h2>
+<p>Company, title, department and team, location and all locations, city, region, country and <strong>ISO country code</strong>, workplace type (remote, hybrid, on-site), employment type, seniority, <strong>salary range</strong> (structured or found in the ad text), posting date, job URL, apply URL, and the full description as text and HTML.</p>
+<pre><code>{
+  "company": "Tibber", "title": "Head of Legal", "department": "House of Business",
+  "location": "Stockholm, Sweden", "city": "Stockholm", "countryCode": "SE",
+  "workplaceType": "hybrid", "isRemote": false,
+  "postedAt": "2026-11-26T10:26:01+00:00", "ats": "teamtailor",
+  "url": "https://jobs.tibber.com/jobs/8799208-head-of-legal"
+}</code></pre>
+
+<h2 id="api">Example inputs</h2>
+<p>Data engineering jobs in Germany and the Netherlands from the last week, across all companies:</p>
+<pre><code>{ "titleKeywords": ["data engineer"], "countries": ["DE", "NL"], "postedWithinDays": 7 }</code></pre>
+<p>Every open job at a list of companies:</p>
+<pre><code>{ "companies": ["stripe.com", "jobs.lever.co/palantir", "nofence.teamtailor.com"] }</code></pre>
+<p>Call it from your own code with the Apify API (replace <code>YOUR_TOKEN</code>):</p>
+<pre><code>curl -X POST "https://api.apify.com/v2/acts/datafjord~career-site-jobs-scraper/run-sync-get-dataset-items?token=YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"titleKeywords":["product manager"],"remoteOnly":true,"postedWithinDays":3}'</code></pre>
+
+<h2>Use cases</h2>
+<div class="cards">
+<div class="card"><h3>Sales prospecting</h3><p>Hiring is a buying signal. Find companies opening roles for the teams you sell to.</p></div>
+<div class="card"><h3>Job boards and newsletters</h3><p>Fresh, deduplicated jobs from company career sites, often days before they reach the big boards.</p></div>
+<div class="card"><h3>Recruiting and talent intelligence</h3><p>Track competitors' hiring by department, country and seniority.</p></div>
+</div>
+
+<h2>Pricing</h2>
+<p>Pay per job saved: USD 3 per 1,000 jobs on Apify. Filters run before saving, so you never pay for jobs you filtered out. You can set a maximum cost per run, and in search mode a run saves at most 1,000 jobs unless you raise the limit.</p>
+
+<h2>FAQ</h2>
+<p><strong>Is this legal?</strong> The tool reads job postings that companies publish openly to attract applicants, through the public job feeds their ATS vendor provides. It collects no personal data beyond what an employer chooses to put in a public job ad.</p>
+<p><strong>How fresh is the data?</strong> The search index is rebuilt daily. With descriptions on (the default), each matching job is also checked live at run time. In company-list mode everything is read live.</p>
+<p><strong>What is not supported?</strong> Workday, iCIMS, Taleo, SuccessFactors and in-house career systems.</p>
+</main>
+<footer><div class="wrap">Datafjord · <a href="./">Home</a> · <a href="https://apify.com/datafjord/career-site-jobs-scraper">Career Site Jobs Scraper on Apify</a></div></footer>
+</body>
+</html>
