@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which ATS does a company use? Detect Greenhouse, Lever, Workday and more | Datafjord</title>
+<meta name="description" content="Find out which applicant tracking system (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee, Personio, Teamtailor, Workday) a company uses from its careers page, with a tested Python script.">
+<link rel="stylesheet" href="../style.css">
+<link rel="canonical" href="https://codeplaysitself.github.io/datafjord/guides/which-ats-does-a-company-use.html">
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="../">data<span>fjord</span></a><nav><a href="../career-site-jobs.html">Career Site Jobs</a><a href="../remote-jobs.html">Remote Jobs</a><a href="./">Guides</a></nav></div></header>
+<main class="wrap">
+<section class="hero"><h1>Which ATS does a company use? Detect Greenhouse, Lever, Workday and more</h1><p class="lead">Find out which applicant tracking system (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee, Personio, Teamtailor, Workday) a company uses from its careers page, with a tested Python script.</p></section>
+<h2>Why it matters</h2>
+<p>Once you know a company's ATS and board name, you can read all its open jobs from a free, structured feed instead of
+scraping the careers page. Sales teams also use the ATS as a technographic signal.</p>
+<h2>The fingerprints</h2>
+<table><tr><th>ATS</th><th>What to look for in the careers page HTML</th></tr>
+<tr><td>Greenhouse</td><td><code>boards.greenhouse.io/TOKEN</code>, <code>job-boards.greenhouse.io/TOKEN</code> or <code>embed/job_board?for=TOKEN</code></td></tr>
+<tr><td>Lever</td><td><code>jobs.lever.co/COMPANY</code> (EU: <code>jobs.eu.lever.co</code>)</td></tr>
+<tr><td>Ashby</td><td><code>jobs.ashbyhq.com/BOARD</code></td></tr>
+<tr><td>Workable</td><td><code>apply.workable.com/ACCOUNT</code></td></tr>
+<tr><td>SmartRecruiters</td><td><code>careers.smartrecruiters.com/COMPANY</code></td></tr>
+<tr><td>Recruitee</td><td><code>COMPANY.recruitee.com</code></td></tr>
+<tr><td>Personio</td><td><code>COMPANY.jobs.personio.de</code></td></tr>
+<tr><td>Teamtailor</td><td><code>COMPANY.teamtailor.com</code>, or a custom domain that serves <code>/jobs.rss</code></td></tr>
+<tr><td>Workday</td><td><code>COMPANY.wdN.myworkdayjobs.com</code></td></tr></table>
+<h2>Python script</h2>
+<pre><code>import re
+import requests
+
+PATTERNS = {
+    &quot;Greenhouse&quot;: r&quot;(?:boards|job-boards)\.greenhouse\.io/(?:embed/job_board\?for=)?([A-Za-z0-9_-]+)&quot;,
+    &quot;Lever&quot;: r&quot;jobs(?:\.eu)?\.lever\.co/([A-Za-z0-9_.-]+)&quot;,
+    &quot;Ashby&quot;: r&quot;jobs\.ashbyhq\.com/([A-Za-z0-9_.%-]+)&quot;,
+    &quot;Workable&quot;: r&quot;apply\.workable\.com/([A-Za-z0-9_-]+)&quot;,
+    &quot;SmartRecruiters&quot;: r&quot;(?:careers|jobs)\.smartrecruiters\.com/([A-Za-z0-9_-]+)&quot;,
+    &quot;Recruitee&quot;: r&quot;([A-Za-z0-9-]+)\.recruitee\.com&quot;,
+    &quot;Personio&quot;: r&quot;([A-Za-z0-9-]+)\.jobs\.personio\.(?:de|com)&quot;,
+    &quot;Teamtailor&quot;: r&quot;([A-Za-z0-9-]+\.teamtailor\.com)&quot;,
+    &quot;Workday&quot;: r&quot;([A-Za-z0-9-]+)\.wd\d+\.myworkdayjobs\.com&quot;,
+}
+
+
+SYSTEM = {&quot;www&quot;, &quot;app&quot;, &quot;api&quot;, &quot;assets&quot;, &quot;cdn&quot;, &quot;embed&quot;, &quot;jobs&quot;, &quot;careers&quot;, &quot;help&quot;, &quot;support&quot;}
+
+
+def detect(url: str) -&gt; list[tuple[str, str]]:
+    html = requests.get(url, timeout=20, headers={&quot;User-Agent&quot;: &quot;Mozilla/5.0&quot;}).text
+    found = []
+    for ats, pattern in PATTERNS.items():
+        for slug in set(re.findall(pattern, html, re.I)):
+            if slug.lower().split(&quot;.&quot;)[0] in SYSTEM:  # links to the vendor itself, not a company board
+                continue
+            found.append((ats, slug))
+    if not found and &quot;teamtailor&quot; in html.lower():  # custom-domain Teamtailor site: it serves /jobs.rss itself
+        rss = requests.get(url.rstrip(&quot;/&quot;) + &quot;/jobs.rss&quot;, timeout=20)
+        if rss.ok and &quot;&lt;rss&quot; in rss.text[:500]:
+            found.append((&quot;Teamtailor (custom domain)&quot;, url))
+    return found
+
+
+for page in [&quot;https://www.notion.com/careers&quot;, &quot;https://jobs.tibber.com&quot;]:
+    print(page, &quot;-&gt;&quot;, detect(page))</code></pre>
+<p>Output on 16 December 2026:</p>
+<pre><code>https://www.notion.com/careers -&gt; [(&#x27;Ashby&#x27;, &#x27;notion&#x27;)]
+https://jobs.tibber.com -&gt; [(&#x27;Teamtailor (custom domain)&#x27;, &#x27;https://jobs.tibber.com&#x27;)]</code></pre>
+<h2>When the homepage shows nothing</h2>
+<ul><li>Follow the careers link first: try <code>/careers</code>, <code>/jobs</code>, <code>/join-us</code>, and links whose text says careers, jobs or hiring.</li>
+<li>Skip links to the vendor's own site (<code>www.teamtailor.com</code>, <code>app.greenhouse.io</code>). They are logos, not boards.</li>
+<li>As a last resort, try the company name as a board name on each ATS. Only accept the match if the board mentions the company's own domain: names collide (several companies share a short name).</li>
+<li>Some large companies run their own system (no ATS fingerprint at all), and Workday boards are often behind bot protection.</li></ul>
+<h2>Doing this for many companies?</h2>
+<p>Each ATS has its own URL pattern, field names, location format and quirks. The
+<a href="https://apify.com/datafjord/career-site-jobs-scraper">Career Site Jobs Scraper</a> wraps Greenhouse, Lever,
+Ashby, Workable, SmartRecruiters, Teamtailor, Personio and Recruitee in one schema, finds the board from a plain
+website (<code>stripe.com</code>), adds ISO country codes and salary ranges, and can search all 8,000+ companies in its
+daily index at once. It can also run daily and return only jobs it has not delivered before.</p>
+</main>
+<footer><div class="wrap">Datafjord · <a href="../">Home</a> · <a href="./">All guides</a> · Updated 15 December 2026</div></footer>
+</body>
+</html>
