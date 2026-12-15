@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Personio jobs XML feed: all positions from a Personio career page | Datafjord</title>
+<meta name="description" content="Personio career sites publish every open position as an XML feed. How to read it, which fields it has, and the .de/.com detail. Tested Python code.">
+<link rel="stylesheet" href="../style.css">
+<link rel="canonical" href="https://codeplaysitself.github.io/datafjord/guides/personio-jobs-api.html">
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="../">data<span>fjord</span></a><nav><a href="../career-site-jobs.html">Career Site Jobs</a><a href="../remote-jobs.html">Remote Jobs</a><a href="./">Guides</a></nav></div></header>
+<main class="wrap">
+<section class="hero"><h1>Personio jobs XML feed: all positions from a Personio career page</h1><p class="lead">Personio career sites publish every open position as an XML feed. How to read it, which fields it has, and the .de/.com detail. Tested Python code.</p></section>
+<h2>The feed</h2>
+<pre><code>GET https://{company}.jobs.personio.de/xml?language=en</code></pre>
+<p>Personio is the leading HR system in Germany, Austria and Switzerland. Some accounts use <code>.jobs.personio.com</code>
+instead of <code>.de</code>; try both.</p>
+<h2>Python example</h2>
+<pre><code>import requests
+import xml.etree.ElementTree as ET
+
+company = &quot;personio&quot;  # the subdomain in personio.jobs.personio.de
+xml = requests.get(f&quot;https://{company}.jobs.personio.de/xml&quot;, params={&quot;language&quot;: &quot;en&quot;}, timeout=30).content
+root = ET.fromstring(xml)
+
+positions = root.findall(&quot;position&quot;)
+print(len(positions), &quot;open jobs&quot;)
+for p in positions[:5]:
+    print(p.findtext(&quot;name&quot;), &quot;|&quot;, p.findtext(&quot;office&quot;), &quot;|&quot;, p.findtext(&quot;department&quot;), &quot;|&quot;, p.findtext(&quot;createdAt&quot;))</code></pre>
+<p>Output on 16 December 2026:</p>
+<pre><code>64 open jobs
+(Junior) Account Manager -  Small Business DACH (d/f/m) | Munich | Go to Market | 2026-12-03T10:48:46+00:00
+(Senior) Account Executive DACH - New Logo - Manufacturing (d/f/m) | Munich | Go to Market | 2026-12-03T10:48:30+00:00</code></pre>
+<h2>Useful elements per &lt;position&gt;</h2>
+<table><tr><th>Element</th><th>Meaning</th></tr>
+<tr><td><code>id</code>, <code>name</code></td><td>Job ID and title. Job page: <code>https://{company}.jobs.personio.de/job/{id}</code>.</td></tr>
+<tr><td><code>office</code>, <code>additionalOffices/office</code></td><td>Locations (city names).</td></tr>
+<tr><td><code>department</code>, <code>subcompany</code></td><td>Team and legal entity.</td></tr>
+<tr><td><code>employmentType</code>, <code>schedule</code>, <code>seniority</code></td><td>Contract details.</td></tr>
+<tr><td><code>createdAt</code></td><td>Date.</td></tr>
+<tr><td><code>jobDescriptions/jobDescription</code></td><td>The ad as named sections (<code>name</code> + HTML <code>value</code>).</td></tr></table>
+<h2>Pitfalls</h2>
+<ul><li><strong>No country.</strong> Offices are city names only; map them to countries yourself.</li>
+<li><strong>Language.</strong> Without <code>language=en</code> you may get German texts.</li></ul>
+<h2>Doing this for many companies?</h2>
+<p>Each ATS has its own URL pattern, field names, location format and quirks. The
+<a href="https://apify.com/datafjord/career-site-jobs-scraper">Career Site Jobs Scraper</a> wraps Greenhouse, Lever,
+Ashby, Workable, SmartRecruiters, Teamtailor, Personio and Recruitee in one schema, finds the board from a plain
+website (<code>stripe.com</code>), adds ISO country codes and salary ranges, and can search all 8,000+ companies in its
+daily index at once. It can also run daily and return only jobs it has not delivered before.</p>
+</main>
+<footer><div class="wrap">Datafjord · <a href="../">Home</a> · <a href="./">All guides</a> · Updated 15 December 2026</div></footer>
+</body>
+</html>

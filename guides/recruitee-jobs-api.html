@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recruitee careers API: every open job as JSON | Datafjord</title>
+<meta name="description" content="Get all open jobs from a company&#x27;s Recruitee careers site through the public offers endpoint, including salary, remote and hybrid flags and country codes. Tested Python code.">
+<link rel="stylesheet" href="../style.css">
+<link rel="canonical" href="https://codeplaysitself.github.io/datafjord/guides/recruitee-jobs-api.html">
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="../">data<span>fjord</span></a><nav><a href="../career-site-jobs.html">Career Site Jobs</a><a href="../remote-jobs.html">Remote Jobs</a><a href="./">Guides</a></nav></div></header>
+<main class="wrap">
+<section class="hero"><h1>Recruitee careers API: every open job as JSON</h1><p class="lead">Get all open jobs from a company&#x27;s Recruitee careers site through the public offers endpoint, including salary, remote and hybrid flags and country codes. Tested Python code.</p></section>
+<h2>The endpoint</h2>
+<pre><code>GET https://{company}.recruitee.com/api/offers/</code></pre>
+<p>Recruitee is common in the Benelux and across Europe. Many companies show the board on their own domain
+(like <code>careers.bunq.com</code>), but the API still lives on the <code>recruitee.com</code> subdomain.</p>
+<h2>Python example</h2>
+<pre><code>import requests
+
+company = &quot;bunq&quot;  # the subdomain in bunq.recruitee.com
+offers = requests.get(f&quot;https://{company}.recruitee.com/api/offers/&quot;, timeout=30).json()[&quot;offers&quot;]
+
+print(len(offers), &quot;open jobs&quot;)
+for job in offers[:5]:
+    print(job[&quot;title&quot;], &quot;|&quot;, job.get(&quot;location&quot;), &quot;|&quot;, job.get(&quot;country_code&quot;), &quot;| remote:&quot;, job.get(&quot;remote&quot;), &quot;|&quot;, job[&quot;careers_url&quot;])</code></pre>
+<p>Output on 16 December 2026:</p>
+<pre><code>21 open jobs
+Branch Manager, France | Paris, Île-de-France, France | FR | remote: False | https://careers.bunq.com/o/branch-manager-france
+Finance AI &amp; Automation Analyst | Amsterdam, Noord-Holland, Netherlands | NL | remote: False | https://careers.bunq.com/o/finance-ai-automation-analyst</code></pre>
+<h2>Useful fields</h2>
+<table><tr><th>Field</th><th>Meaning</th></tr>
+<tr><td><code>title</code>, <code>department</code>, <code>company_name</code></td><td>Job, team, employer.</td></tr>
+<tr><td><code>location</code>, <code>locations[]</code>, <code>city</code>, <code>country_code</code></td><td>Where, with ISO country code.</td></tr>
+<tr><td><code>remote</code>, <code>hybrid</code>, <code>on_site</code></td><td>Workplace flags.</td></tr>
+<tr><td><code>salary</code></td><td><code>min</code>, <code>max</code>, <code>currency</code>, <code>period</code> when published.</td></tr>
+<tr><td><code>published_at</code></td><td>Date.</td></tr>
+<tr><td><code>description</code>, <code>requirements</code></td><td>The ad in two HTML parts.</td></tr>
+<tr><td><code>careers_url</code>, <code>careers_apply_url</code></td><td>Job page and application form.</td></tr></table>
+<h2>Doing this for many companies?</h2>
+<p>Each ATS has its own URL pattern, field names, location format and quirks. The
+<a href="https://apify.com/datafjord/career-site-jobs-scraper">Career Site Jobs Scraper</a> wraps Greenhouse, Lever,
+Ashby, Workable, SmartRecruiters, Teamtailor, Personio and Recruitee in one schema, finds the board from a plain
+website (<code>stripe.com</code>), adds ISO country codes and salary ranges, and can search all 8,000+ companies in its
+daily index at once. It can also run daily and return only jobs it has not delivered before.</p>
+</main>
+<footer><div class="wrap">Datafjord · <a href="../">Home</a> · <a href="./">All guides</a> · Updated 15 December 2026</div></footer>
+</body>
+</html>

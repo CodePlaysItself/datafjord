@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Workable jobs API: export every job from apply.workable.com | Datafjord</title>
+<meta name="description" content="Get all open jobs from any company on Workable with the public widget API: locations, remote flag, department and full descriptions. Tested Python code.">
+<link rel="stylesheet" href="../style.css">
+<link rel="canonical" href="https://codeplaysitself.github.io/datafjord/guides/workable-jobs-api.html">
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="../">data<span>fjord</span></a><nav><a href="../career-site-jobs.html">Career Site Jobs</a><a href="../remote-jobs.html">Remote Jobs</a><a href="./">Guides</a></nav></div></header>
+<main class="wrap">
+<section class="hero"><h1>Workable jobs API: export every job from apply.workable.com</h1><p class="lead">Get all open jobs from any company on Workable with the public widget API: locations, remote flag, department and full descriptions. Tested Python code.</p></section>
+<h2>The endpoint</h2>
+<p>Workable career pages live at <code>apply.workable.com/ACCOUNT</code>. The same jobs come from a public JSON endpoint:</p>
+<pre><code>GET https://apply.workable.com/api/v1/widget/accounts/{account}?details=true</code></pre>
+<p><code>details=true</code> adds the full description to every job.</p>
+<h2>Python example</h2>
+<pre><code>import requests
+
+account = &quot;huggingface&quot;  # the part after apply.workable.com/
+url = f&quot;https://apply.workable.com/api/v1/widget/accounts/{account}&quot;
+data = requests.get(url, params={&quot;details&quot;: &quot;true&quot;}, timeout=30).json()
+
+print(data[&quot;name&quot;], &quot;-&quot;, len(data[&quot;jobs&quot;]), &quot;open jobs&quot;)
+for job in data[&quot;jobs&quot;][:5]:
+    print(job[&quot;title&quot;], &quot;|&quot;, job.get(&quot;city&quot;), job.get(&quot;country&quot;), &quot;| remote:&quot;, job.get(&quot;telecommuting&quot;), &quot;|&quot;, job[&quot;url&quot;])</code></pre>
+<p>Output on 16 December 2026:</p>
+<pre><code>Hugging Face - 7 open jobs
+Open-Source Machine Learning Engineer - EMEA Remote | Paris France | remote: True | https://apply.workable.com/j/81B46579FE
+Open-Source Machine Learning Engineer - US Remote | New York United States | remote: True | https://apply.workable.com/j/19A136F8E2</code></pre>
+<h2>Useful fields</h2>
+<table><tr><th>Field</th><th>Meaning</th></tr>
+<tr><td><code>name</code> (top level)</td><td>Company name.</td></tr>
+<tr><td><code>title</code>, <code>shortcode</code></td><td>Job title and ID.</td></tr>
+<tr><td><code>city</code>, <code>state</code>, <code>country</code>, <code>locations[]</code></td><td>Main and extra locations (<code>locations</code> has <code>countryCode</code>).</td></tr>
+<tr><td><code>telecommuting</code></td><td>True for remote jobs.</td></tr>
+<tr><td><code>department</code>, <code>employment_type</code>, <code>experience</code></td><td>Team, contract type, seniority.</td></tr>
+<tr><td><code>published_on</code>, <code>created_at</code></td><td>Dates.</td></tr>
+<tr><td><code>url</code>, <code>application_url</code></td><td>Job page and application form.</td></tr>
+<tr><td><code>description</code></td><td>HTML (with <code>details=true</code>).</td></tr></table>
+<h2>Pitfalls</h2>
+<ul><li><strong>Rate limits.</strong> Workable answers HTTP 429 quickly if you loop over many accounts. Add a delay and retry with backoff.</li>
+<li><strong>Empty city.</strong> Remote roles often have only a country; use <code>locations[].countryCode</code>.</li></ul>
+<h2>Doing this for many companies?</h2>
+<p>Each ATS has its own URL pattern, field names, location format and quirks. The
+<a href="https://apify.com/datafjord/career-site-jobs-scraper">Career Site Jobs Scraper</a> wraps Greenhouse, Lever,
+Ashby, Workable, SmartRecruiters, Teamtailor, Personio and Recruitee in one schema, finds the board from a plain
+website (<code>stripe.com</code>), adds ISO country codes and salary ranges, and can search all 8,000+ companies in its
+daily index at once. It can also run daily and return only jobs it has not delivered before.</p>
+</main>
+<footer><div class="wrap">Datafjord · <a href="../">Home</a> · <a href="./">All guides</a> · Updated 15 December 2026</div></footer>
+</body>
+</html>

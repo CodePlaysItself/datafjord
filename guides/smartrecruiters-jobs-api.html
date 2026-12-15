@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SmartRecruiters Posting API: all jobs from a company, with descriptions | Datafjord</title>
+<meta name="description" content="Use SmartRecruiters&#x27; public Posting API to page through every open job at a company, then fetch full descriptions only for the jobs you keep. Tested Python code.">
+<link rel="stylesheet" href="../style.css">
+<link rel="canonical" href="https://codeplaysitself.github.io/datafjord/guides/smartrecruiters-jobs-api.html">
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="../">data<span>fjord</span></a><nav><a href="../career-site-jobs.html">Career Site Jobs</a><a href="../remote-jobs.html">Remote Jobs</a><a href="./">Guides</a></nav></div></header>
+<main class="wrap">
+<section class="hero"><h1>SmartRecruiters Posting API: all jobs from a company, with descriptions</h1><p class="lead">Use SmartRecruiters&#x27; public Posting API to page through every open job at a company, then fetch full descriptions only for the jobs you keep. Tested Python code.</p></section>
+<h2>The endpoints</h2>
+<pre><code>GET https://api.smartrecruiters.com/v1/companies/{company}/postings?limit=100&amp;offset=0
+GET https://api.smartrecruiters.com/v1/companies/{company}/postings/{posting_id}</code></pre>
+<p>The company identifier is the part after <code>careers.smartrecruiters.com/</code> or <code>jobs.smartrecruiters.com/</code>
+(it is case-sensitive, e.g. <code>BoschGroup</code>). The list endpoint is paginated (max 100 per page) and has no descriptions;
+the detail endpoint has the full ad.</p>
+<h2>Python example</h2>
+<pre><code>import requests
+
+company = &quot;BoschGroup&quot;  # the part after careers.smartrecruiters.com/ or jobs.smartrecruiters.com/
+base = f&quot;https://api.smartrecruiters.com/v1/companies/{company}/postings&quot;
+
+first = requests.get(base, params={&quot;limit&quot;: 100, &quot;offset&quot;: 0}, timeout=30).json()
+print(first[&quot;totalFound&quot;], &quot;open jobs; first page:&quot;, len(first[&quot;content&quot;]))
+for job in first[&quot;content&quot;][:3]:
+    loc = job[&quot;location&quot;]
+    print(job[&quot;name&quot;], &quot;|&quot;, loc.get(&quot;city&quot;), loc.get(&quot;country&quot;), &quot;|&quot;, job[&quot;releasedDate&quot;])
+
+# The list has no description; fetch one posting for the full ad
+detail = requests.get(f&quot;{base}/{first[&#x27;content&#x27;][0][&#x27;id&#x27;]}&quot;, timeout=30).json()
+print(list(detail[&quot;jobAd&quot;][&quot;sections&quot;].keys()))</code></pre>
+<p>Output on 16 December 2026:</p>
+<pre><code>5053 open jobs; first page: 100
+Plant Logistics Manager | Lincolnton us | 2026-12-15T22:23:25.402Z
+Warehouse Associate - Forklift - 2nd Shift | El Paso us | 2026-12-15T22:08:17.872Z
+[&#x27;companyDescription&#x27;, &#x27;jobDescription&#x27;, &#x27;qualifications&#x27;, &#x27;additionalInformation&#x27;]</code></pre>
+<h2>Pitfalls</h2>
+<ul><li><strong>Big boards.</strong> Large employers have thousands of postings. Filter on the list first (title, <code>location.country</code>, <code>releasedDate</code>), then fetch details only for the jobs you keep.</li>
+<li><strong>Country codes</strong> are lower-case ISO codes (<code>us</code>, <code>mx</code>).</li>
+<li><strong>Remote/hybrid</strong> are booleans inside <code>location</code>.</li></ul>
+<h2>Doing this for many companies?</h2>
+<p>Each ATS has its own URL pattern, field names, location format and quirks. The
+<a href="https://apify.com/datafjord/career-site-jobs-scraper">Career Site Jobs Scraper</a> wraps Greenhouse, Lever,
+Ashby, Workable, SmartRecruiters, Teamtailor, Personio and Recruitee in one schema, finds the board from a plain
+website (<code>stripe.com</code>), adds ISO country codes and salary ranges, and can search all 8,000+ companies in its
+daily index at once. It can also run daily and return only jobs it has not delivered before.</p>
+</main>
+<footer><div class="wrap">Datafjord · <a href="../">Home</a> · <a href="./">All guides</a> · Updated 15 December 2026</div></footer>
+</body>
+</html>
